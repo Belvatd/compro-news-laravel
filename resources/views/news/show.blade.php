@@ -78,28 +78,30 @@
                             </div>
 
                             <!-- Action Buttons for Author/Admin -->
-                            @if($news->canEdit(auth()->user()) || $news->canDelete(auth()->user()))
-                                <div class="flex space-x-2">
-                                    @if($news->canEdit(auth()->user()))
-                                        <a href="{{ route('news.edit', $news) }}"
-                                            class="bg-indigo-500 hover:bg-indigo-700 text-white font-bold py-2 px-4 rounded text-sm">
-                                            Edit Article
-                                        </a>
-                                    @endif
+                            @auth
+                                @if($news->canEdit(auth()->user()) || $news->canDelete(auth()->user()))
+                                    <div class="flex space-x-2">
+                                        @if($news->canEdit(auth()->user()))
+                                            <a href="{{ route('news.edit', $news) }}"
+                                                class="bg-indigo-500 hover:bg-indigo-700 text-white font-bold py-2 px-4 rounded text-sm">
+                                                Edit Article
+                                            </a>
+                                        @endif
 
-                                    @if($news->canDelete(auth()->user()))
-                                        <form method="post" action="{{ route('news.destroy', $news) }}" class="inline"
-                                            onsubmit="return confirm('Are you sure you want to delete this article?')">
-                                            @csrf
-                                            @method('delete')
-                                            <button type="submit"
-                                                class="bg-red-500 hover:bg-red-700 text-white font-bold py-2 px-4 rounded text-sm">
-                                                Delete
-                                            </button>
-                                        </form>
-                                    @endif
-                                </div>
-                            @endif
+                                        @if($news->canDelete(auth()->user()))
+                                            <form method="post" action="{{ route('news.destroy', $news) }}" class="inline"
+                                                onsubmit="return confirm('Are you sure you want to delete this article?')">
+                                                @csrf
+                                                @method('delete')
+                                                <button type="submit"
+                                                    class="bg-red-500 hover:bg-red-700 text-white font-bold py-2 px-4 rounded text-sm">
+                                                    Delete
+                                                </button>
+                                            </form>
+                                        @endif
+                                    </div>
+                                @endif
+                            @endauth
                         </div>
                     </header>
 
@@ -117,22 +119,77 @@
                     </div>
 
                     <!-- Article Footer -->
-                    <footer class="mt-12 pt-8 border-t border-gray-200 dark:border-gray-700">
-                        <div class="flex items-center justify-between">
-                            <div>
-                                <p class="text-sm text-gray-600 dark:text-gray-400">
-                                    Article ID: {{ $news->id }} | Slug: {{ $news->slug }}
-                                </p>
-                            </div>
-
-                            <a href="{{ route('news.index') }}"
-                                class="text-blue-600 hover:text-blue-500 text-sm font-medium">
-                                ← Back to News
-                            </a>
-                        </div>
-                    </footer>
-                </article>
             </div>
+
+            <!-- Like Section -->
+            <div class="mt-8 pt-6 border-t border-gray-200 dark:border-gray-700">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center space-x-4">
+                        <!-- Like/Unlike Button -->
+                        @auth
+                            @if($news->isLikedByUser(auth()->user()))
+                                <form method="POST" action="{{ route('news.unlike', $news) }}" class="inline">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit"
+                                        class="flex items-center space-x-2 px-4 py-2 bg-red-500 hover:bg-red-700 text-white rounded-lg transition-colors duration-200">
+                                        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                                            <path fill-rule="evenodd"
+                                                d="M3.172 5.172a4 4 0 015.656 0L10 6.343l1.172-1.171a4 4 0 115.656 5.656L10 17.657l-6.828-6.829a4 4 0 010-5.656z"
+                                                clip-rule="evenodd" />
+                                        </svg>
+                                        <span>Unlike</span>
+                                    </button>
+                                </form>
+                            @else
+                                <form method="POST" action="{{ route('news.like', $news) }}" class="inline">
+                                    @csrf
+                                    <button type="submit"
+                                        class="flex items-center space-x-2 px-4 py-2 bg-gray-200 hover:bg-red-500 hover:text-white text-gray-700 rounded-lg transition-colors duration-200">
+                                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+                                        </svg>
+                                        <span>Like</span>
+                                    </button>
+                                </form>
+                            @endif
+                        @else
+                            <div class="flex items-center space-x-2 text-gray-500">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+                                </svg>
+                                <span>
+                                    <a href="{{ route('login') }}" class="text-blue-500 hover:text-blue-700">Login</a>
+                                    to like this article
+                                </span>
+                            </div>
+                        @endauth
+
+                        <!-- Likes Count -->
+                        <span class="text-gray-600 dark:text-gray-400">
+                            {{ $news->likes_count ?? 0 }} {{ ($news->likes_count ?? 0) === 1 ? 'like' : 'likes' }}
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <footer class="mt-8 pt-6 border-t border-gray-200 dark:border-gray-700">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm text-gray-600 dark:text-gray-400">
+                            Article ID: {{ $news->id }} | Slug: {{ $news->slug }}
+                        </p>
+                    </div>
+
+                    <a href="{{ route('news.index') }}" class="text-blue-600 hover:text-blue-500 text-sm font-medium">
+                        ← Back to News
+                    </a>
+                </div>
+            </footer>
+            </article>
         </div>
+    </div>
     </div>
 </x-app-layout>

@@ -19,7 +19,11 @@ class RoleMiddleware
             return redirect('/login');
         }
 
-        if ($request->user()->role !== $role) {
+        // Support for multiple roles separated by comma
+        $allowedRoles = explode(',', $role);
+        $userRole = $request->user()->role;
+
+        if (!in_array($userRole, $allowedRoles)) {
             abort(403, 'Akses ditolak. Anda tidak memiliki izin untuk mengakses halaman ini.');
         }
 

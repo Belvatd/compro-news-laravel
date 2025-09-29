@@ -93,6 +93,11 @@ class News extends Model
      */
     public function canEdit($user)
     {
+        // Return false if user is null (not authenticated)
+        if (!$user) {
+            return false;
+        }
+
         // Admin bisa edit semua
         if ($user->isAdmin()) {
             return true;
@@ -111,7 +116,40 @@ class News extends Model
      */
     public function canDelete($user)
     {
+        // Return false if user is null (not authenticated)
+        if (!$user) {
+            return false;
+        }
+
         // Hanya admin yang bisa delete
         return $user->isAdmin();
+    }
+
+    /**
+     * Relationship dengan NewsLike
+     */
+    public function likes()
+    {
+        return $this->hasMany(NewsLike::class);
+    }
+
+    /**
+     * Get likes count for this news
+     */
+    public function getLikesCountAttribute()
+    {
+        return $this->likes()->count();
+    }
+
+    /**
+     * Check if user has liked this news
+     */
+    public function isLikedByUser($user)
+    {
+        if (!$user) {
+            return false;
+        }
+
+        return $this->likes()->where('user_id', $user->id)->exists();
     }
 }

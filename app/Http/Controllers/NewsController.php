@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\News;
+use App\Models\NewsLike;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -15,7 +16,8 @@ class NewsController extends Controller
     public function index()
     {
         $news = News::published()
-            ->with('author')
+            ->with(['author', 'likes'])
+            ->withCount('likes')
             ->orderBy('published_at', 'desc')
             ->paginate(10);
 
@@ -28,13 +30,17 @@ class NewsController extends Controller
     public function show(News $news)
     {
         // Hanya tampilkan berita yang published atau jika user adalah author/admin
-        if (
-            $news->status !== 'published' &&
-            !$news->canEdit(auth()->user()) &&
-            !auth()->user()->isAdmin()
-        ) {
-            abort(404);
+        if ($news->status !== 'published') {
+            // Check if user is logged in and has permission to view draft
+            $user = auth()->user();
+            if (!$user || (!$news->canEdit($user) && !$user->isAdmin())) {
+                abort(404);
+            }
         }
+
+        // Load with likes and likes count
+        $news->load(['author', 'likes']);
+        $news->loadCount('likes');
 
         return view('news.show', compact('news'));
     }
@@ -45,7 +51,8 @@ class NewsController extends Controller
     public function create()
     {
         // Cek apakah user adalah admin atau editor
-        if (!auth()->user()->hasRole('admin') && !auth()->user()->hasRole('editor')) {
+        $user = auth()->user();
+        if (!$user || (!$user->hasRole('admin') && !$user->hasRole('editor'))) {
             abort(403, 'Hanya admin dan editor yang bisa membuat berita');
         }
 
@@ -59,7 +66,8 @@ class NewsController extends Controller
     public function store(Request $request)
     {
         // Cek apakah user adalah admin atau editor
-        if (!auth()->user()->hasRole('admin') && !auth()->user()->hasRole('editor')) {
+        $user = auth()->user();
+        if (!$user || (!$user->hasRole('admin') && !$user->hasRole('editor'))) {
             abort(403, 'Hanya admin dan editor yang bisa membuat berita');
         }
 
@@ -99,16 +107,18 @@ class NewsController extends Controller
      */
     public function manage()
     {
+        $user = auth()->user();
+
         // Cek apakah user adalah admin atau editor
-        if (!auth()->user()->hasRole('admin') && !auth()->user()->hasRole('editor')) {
+        if (!$user || (!$user->hasRole('admin') && !$user->hasRole('editor'))) {
             abort(403, 'Hanya admin dan editor yang bisa mengelola berita');
         }
 
         $query = News::with('author');
 
         // Admin bisa lihat semua berita, editor hanya berita sendiri
-        if (!auth()->user()->isAdmin()) {
-            $query->byAuthor(auth()->id());
+        if (!$user->isAdmin()) {
+            $query->byAuthor($user->id);
         }
 
         $news = $query->orderBy('created_at', 'desc')->paginate(10);
@@ -135,8 +145,10 @@ class NewsController extends Controller
      */
     public function update(Request $request, News $news)
     {
+        $user = auth()->user();
+
         // Cek permission untuk edit
-        if (!$news->canEdit(auth()->user())) {
+        if (!$user || !$news->canEdit($user)) {
             abort(403, 'Anda tidak memiliki izin untuk mengedit berita ini');
         }
 
@@ -180,8 +192,10 @@ class NewsController extends Controller
      */
     public function destroy(News $news)
     {
+        $user = auth()->user();
+
         // Hanya admin yang bisa menghapus berita
-        if (!$news->canDelete(auth()->user())) {
+        if (!$user || !$news->canDelete($user)) {
             abort(403, 'Hanya admin yang bisa menghapus berita');
         }
 
@@ -200,7 +214,9 @@ class NewsController extends Controller
      */
     public function updateStatus(Request $request, News $news)
     {
-        if (!$news->canEdit(auth()->user())) {
+        $user = auth()->user();
+
+        if (!$user || !$news->canEdit($user)) {
             abort(403, 'Anda tidak memiliki izin untuk mengubah status berita ini');
         }
 
@@ -214,5 +230,36 @@ class NewsController extends Controller
         ]);
 
         return redirect()->back()->with('success', 'Status berita berhasil diupdate!');
+    }
+
+    /**
+     * Like a news article
+     */
+    public function like(News $news)
+    {
+        $user = auth()->user();
+
+        // Check if user already liked this news
+        if ($news->isLikedByUser($user)) {
+            return redirect()->back()->with('info', 'Anda sudah menyukai berita ini');
+        }
+
+        $news->likes()->create([
+            'user_id' => $user->id
+        ]);
+
+        return redirect()->back()->with('success', 'Anda menyukai berita ini!');
+    }
+
+    /**
+     * Unlike a news article
+     */
+    public function unlike(News $news)
+    {
+        $user = auth()->user();
+
+        $news->likes()->where('user_id', $user->id)->delete();
+
+        return redirect()->back()->with('success', 'Like berhasil dihapus!');
     }
 }
