@@ -19,5 +19,11 @@ class DatabaseSeeder extends Seeder
             'name' => 'Test User',
             'email' => 'test@example.com',
         ]);
+
+        // Jalankan seeder untuk user dengan role
+        $this->call([
+            UserRoleSeeder::class,
+            NewsSeeder::class,
+        ]);
     }
 }

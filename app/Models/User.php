@@ -21,6 +21,7 @@ class User extends Authenticatable
         'name',
         'email',
         'password',
+        'role',
     ];
 
     /**
@@ -44,5 +45,60 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
         ];
+    }
+
+    /**
+     * Check if user has specific role
+     *
+     * @param string $role
+     * @return bool
+     */
+    public function hasRole($role)
+    {
+        return $this->role === $role;
+    }
+
+    /**
+     * Check if user is admin
+     *
+     * @return bool
+     */
+    public function isAdmin()
+    {
+        return $this->role === 'admin';
+    }
+
+    /**
+     * Check if user is editor
+     *
+     * @return bool
+     */
+    public function isEditor()
+    {
+        return $this->role === 'editor';
+    }
+
+    /**
+     * Relationship dengan News (sebagai author)
+     */
+    public function news()
+    {
+        return $this->hasMany(News::class, 'author_id');
+    }
+
+    /**
+     * Get published news count untuk user
+     */
+    public function getPublishedNewsCountAttribute()
+    {
+        return $this->news()->published()->count();
+    }
+
+    /**
+     * Get draft news count untuk user
+     */
+    public function getDraftNewsCountAttribute()
+    {
+        return $this->news()->draft()->count();
     }
 }

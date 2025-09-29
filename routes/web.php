@@ -1,6 +1,8 @@
 <?php
 
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\AdminController;
+use App\Http\Controllers\NewsController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -17,4 +19,30 @@ Route::middleware('auth')->group(function () {
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 });
 
-require __DIR__.'/auth.php';
+// Routes untuk Admin saja
+Route::middleware(['auth', 'role:admin'])->group(function () {
+    Route::get('/admin/dashboard', [AdminController::class, 'dashboard'])->name('admin.dashboard');
+    Route::get('/admin/users', [AdminController::class, 'users'])->name('admin.users');
+    Route::patch('/admin/users/{user}/role', [AdminController::class, 'updateUserRole'])->name('admin.users.updateRole');
+});
+
+// Routes untuk Editor dan Admin (News Management)
+Route::middleware(['auth'])->group(function () {
+    Route::get('/news/create', [NewsController::class, 'create'])->name('news.create');
+    Route::post('/news', [NewsController::class, 'store'])->name('news.store');
+    Route::get('/news/manage', [NewsController::class, 'manage'])->name('news.manage');
+    Route::get('/news/{news}/edit', [NewsController::class, 'edit'])->name('news.edit');
+    Route::patch('/news/{news}', [NewsController::class, 'update'])->name('news.update');
+    Route::patch('/news/{news}/status', [NewsController::class, 'updateStatus'])->name('news.updateStatus');
+
+    // Hanya admin yang bisa hapus berita
+    Route::delete('/news/{news}', [NewsController::class, 'destroy'])->name('news.destroy');
+});
+
+// Routes untuk semua user yang sudah login (Public News)
+Route::middleware(['auth'])->group(function () {
+    Route::get('/news', [NewsController::class, 'index'])->name('news.index');
+    Route::get('/news/{news}', [NewsController::class, 'show'])->name('news.show');
+});
+
+require __DIR__ . '/auth.php';
