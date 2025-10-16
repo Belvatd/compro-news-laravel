@@ -1,61 +1,195 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# 📰 Compro News - Sistem Manajemen Berita Laravel
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Sebuah aplikasi web untuk manajemen berita yang dibangun dengan Laravel. Aplikasi ini memiliki sistem role-based authentication dengan tiga level akses: Admin, Editor, dan User biasa.
 
-## About Laravel
+## 🎯 Fitur Utama
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+- **Sistem Autentikasi**: Login, register, logout dengan keamanan yang baik
+- **Role-Based Access Control**: 3 level akses (Admin, Editor, User)
+- **Manajemen Berita**: CRUD berita dengan sistem approval
+- **Dashboard Admin**: Kelola user dan sistem secara keseluruhan
+- **Interface Responsif**: Tampilan yang mobile-friendly dengan Tailwind CSS
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## 🛠️ Kebutuhan Sistem
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+Project ini menggunakan **Docker** untuk memudahkan instalasi. Anda hanya perlu:
 
-## Learning Laravel
+- **Docker Desktop** - [Download Docker](https://www.docker.com/products/docker-desktop/)
+- **Git** - [Download Git](https://git-scm.com/)
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+## 🚀 Cara Menjalankan Project
 
-You may also try the [Laravel Bootcamp](https://bootcamp.laravel.com), where you will be guided through building a modern Laravel application from scratch.
+### 1. Clone Repository
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+```bash
+git clone https://github.com/Belvatd/compro-news-laravel.git
+cd compro-news-laravel
+```
 
-## Laravel Sponsors
+### 2. Setup Environment
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+```bash
+cp .env.example .env
+```
 
-### Premium Partners
+Edit file `.env` dan sesuaikan konfigurasi database:
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+```env
+DB_CONNECTION=mysql
+DB_HOST=db
+DB_PORT=3306
+DB_DATABASE=db_portal_berita
+DB_USERNAME=root
+DB_PASSWORD=password
+```
 
-## Contributing
+### 3. Jalankan dengan Docker
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+```bash
+# Build dan jalankan container
+docker-compose up -d --build
 
-## Code of Conduct
+# Setup Laravel
+docker-compose exec app php artisan key:generate
+docker-compose exec app composer install
+docker-compose exec app php artisan migrate:fresh --seed
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+# Build assets
+docker-compose exec app npm install
+docker-compose exec app npm run build
+```
 
-## Security Vulnerabilities
+### 4. Akses Aplikasi
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+Aplikasi bisa diakses di: **http://localhost:8000**
 
-## License
+## 🔑 Data Login Default
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+### Admin
+- **Email**: `admin@example.com`
+- **Password**: `password`
+
+### Editor
+- **Email**: `editor@example.com`
+- **Password**: `password`
+
+### User Biasa
+- **Email**: `user@example.com`
+- **Password**: `password`
+
+## 🚀 Development Mode
+
+Untuk development dengan auto-reload:
+
+```bash
+# Start container
+docker-compose up -d
+
+# Jalankan Vite dev server (tanpa masuk container)
+docker-compose exec app npm run dev
+```
+
+Vite akan berjalan dengan hot reload untuk CSS/JS changes.
+
+## �️ Database Structure
+
+Project ini menggunakan primary key yang spesifik untuk setiap tabel:
+
+- **users**: `id_user` (bukan `id`)
+- **news**: `id_news` (bukan `id`)
+- **news_likes**: `id_news_like` (bukan `id`)
+
+### Cara Reset Database
+
+```bash
+# Reset database dengan struktur baru
+docker-compose exec app php artisan migrate:fresh --seed
+
+# Atau hanya jalankan migration tanpa seeder
+docker-compose exec app php artisan migrate:fresh
+```
+
+## �🔧 Command Berguna
+
+### Laravel Commands
+```bash
+# Bersihkan cache
+docker-compose exec app php artisan cache:clear
+
+# Reset database
+docker-compose exec app php artisan migrate:fresh --seed
+
+# Jalankan testing
+docker-compose exec app php artisan test
+
+# Lihat routes
+docker-compose exec app php artisan route:list
+```
+
+### Asset Commands (tanpa masuk container)
+```bash
+# Build untuk production
+docker-compose exec app npm run build
+
+# Development dengan watch
+docker-compose exec app npm run dev
+
+# Install package baru
+docker-compose exec app npm install package-name
+```
+
+### Docker Commands
+```bash
+# Lihat status container
+docker-compose ps
+
+# Stop container
+docker-compose down
+
+# Restart container
+docker-compose restart app
+
+# Lihat logs
+docker-compose logs app
+```
+
+## 🐛 Troubleshooting
+
+### Port sudah digunakan
+```bash
+# Ganti port di docker-compose.yml
+# Ubah "8000:80" menjadi "8001:80"
+```
+
+### Database error
+```bash
+# Restart database
+docker-compose restart db
+
+# Reset database
+docker-compose exec app php artisan migrate:fresh --seed
+```
+
+### Permission error (Linux/Mac)
+```bash
+sudo chown -R $USER:$USER storage bootstrap/cache
+chmod -R 775 storage bootstrap/cache
+```
+
+### Reset total
+```bash
+docker-compose down -v
+docker-compose up -d --build
+docker-compose exec app php artisan key:generate
+docker-compose exec app php artisan migrate:fresh --seed
+```
+
+## 🎭 Role & Permission
+
+- **👑 Admin**: Akses ke semua fitur, kelola user dan role
+- **✏️ Editor**: Buat dan kelola berita
+- **👤 User**: Baca berita dan edit profil
+
+---
+
+**Happy Coding! 🚀**

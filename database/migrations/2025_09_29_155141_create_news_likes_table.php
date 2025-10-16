@@ -11,13 +11,13 @@ return new class extends Migration {
     public function up(): void
     {
         Schema::create('news_likes', function (Blueprint $table) {
-            $table->id();
-            $table->foreignId('news_id')->constrained()->onDelete('cascade');
-            $table->foreignId('user_id')->constrained()->onDelete('cascade');
+            $table->id('id_news_like');
+            $table->foreignId('id_news')->constrained('news', 'id_news')->onDelete('cascade');
+            $table->foreignId('id_user')->constrained('users', 'id_user')->onDelete('cascade');
             $table->timestamps();
 
             // Prevent duplicate likes from same user on same news
-            $table->unique(['news_id', 'user_id']);
+            $table->unique(['id_news', 'id_user']);
         });
     }
 

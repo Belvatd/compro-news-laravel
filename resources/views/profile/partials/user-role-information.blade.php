@@ -96,7 +96,7 @@
         @endif
 
         <!-- Warning for regular users -->
-        @if($user->role === 'user' && auth()->id() === $user->id)
+        @if($user->role === 'user' && auth()->id() === $user->id_user)
             <div class="bg-blue-50 border border-blue-200 rounded-md p-4">
                 <div class="flex">
                     <div class="flex-shrink-0">

@@ -81,7 +81,7 @@
                                                 <div class="ml-4">
                                                     <div class="text-sm font-medium text-gray-900">
                                                         {{ $user->name }}
-                                                        @if($user->id === auth()->id())
+                                                        @if($user->id_user === auth()->id())
                                                             <span class="text-xs text-blue-600">(Anda)</span>
                                                         @endif
                                                     </div>
@@ -97,8 +97,8 @@
                                                 @if($user->role === 'admin') bg-red-100 text-red-800
                                                 @elseif($user->role === 'editor') bg-yellow-100 text-yellow-800
                                                 @else bg-green-100 text-green-800 @endif"
-                                                data-user-id="{{ $user->id }}"
-                                                @if($user->id === auth()->id()) disabled @endif
+                                                data-user-id="{{ $user->id_user }}"
+                                                @if($user->id_user === auth()->id()) disabled @endif
                                             >
                                                 <option value="user" @if($user->role === 'user') selected @endif>User</option>
                                                 <option value="editor" @if($user->role === 'editor') selected @endif>Editor</option>
@@ -118,7 +118,7 @@
                                                    class="text-blue-600 hover:text-blue-900">
                                                     <i class="fas fa-edit"></i>
                                                 </a>
-                                                @if($user->id !== auth()->id())
+                                                @if($user->id_user !== auth()->id())
                                                     <form action="{{ route('admin.users.destroy', $user) }}" 
                                                           method="POST" 
                                                           class="inline delete-form">

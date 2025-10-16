@@ -5,10 +5,12 @@
                 {{ __('Detail User: ') . $user->name }}
             </h2>
             <div class="space-x-2">
-                <a href="{{ route('admin.users.edit', $user) }}" class="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded">
+                <a href="{{ route('admin.users.edit', $user) }}"
+                    class="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded">
                     <i class="fas fa-edit mr-2"></i>Edit
                 </a>
-                <a href="{{ route('admin.users.index') }}" class="bg-gray-500 hover:bg-gray-700 text-white font-bold py-2 px-4 rounded">
+                <a href="{{ route('admin.users.index') }}"
+                    class="bg-gray-500 hover:bg-gray-700 text-white font-bold py-2 px-4 rounded">
                     <i class="fas fa-arrow-left mr-2"></i>Kembali
                 </a>
             </div>
@@ -23,7 +25,8 @@
                     <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
                         <div class="p-6 text-gray-900">
                             <div class="text-center mb-6">
-                                <div class="h-24 w-24 rounded-full bg-gray-300 flex items-center justify-center mx-auto mb-4">
+                                <div
+                                    class="h-24 w-24 rounded-full bg-gray-300 flex items-center justify-center mx-auto mb-4">
                                     <span class="text-2xl font-medium text-gray-700">
                                         {{ strtoupper(substr($user->name, 0, 2)) }}
                                     </span>
@@ -44,16 +47,18 @@
                                 <dl class="space-y-3">
                                     <div>
                                         <dt class="text-sm font-medium text-gray-500">Bergabung</dt>
-                                        <dd class="text-sm text-gray-900">{{ $user->created_at->format('d M Y H:i') }}</dd>
+                                        <dd class="text-sm text-gray-900">{{ $user->created_at->format('d M Y H:i') }}
+                                        </dd>
                                     </div>
                                     <div>
                                         <dt class="text-sm font-medium text-gray-500">Terakhir Update</dt>
-                                        <dd class="text-sm text-gray-900">{{ $user->updated_at->format('d M Y H:i') }}</dd>
+                                        <dd class="text-sm text-gray-900">{{ $user->updated_at->format('d M Y H:i') }}
+                                        </dd>
                                     </div>
                                     <div>
                                         <dt class="text-sm font-medium text-gray-500">Status</dt>
                                         <dd class="text-sm text-gray-900">
-                                            @if($user->id === auth()->id())
+                                            @if($user->id_user === auth()->id())
                                                 <span class="text-blue-600">Anda</span>
                                             @else
                                                 <span class="text-green-600">Aktif</span>
@@ -79,7 +84,8 @@
                                         </div>
                                         <div class="ml-3">
                                             <p class="text-sm font-medium text-gray-500">Total Berita</p>
-                                            <p class="text-2xl font-semibold text-gray-900">{{ $user->news()->count() }}</p>
+                                            <p class="text-2xl font-semibold text-gray-900">{{ $user->news()->count() }}
+                                            </p>
                                         </div>
                                     </div>
                                 </div>
@@ -93,7 +99,8 @@
                                         </div>
                                         <div class="ml-3">
                                             <p class="text-sm font-medium text-gray-500">Berita Published</p>
-                                            <p class="text-2xl font-semibold text-gray-900">{{ $user->news()->where('status', 'published')->count() }}</p>
+                                            <p class="text-2xl font-semibold text-gray-900">
+                                                {{ $user->news()->where('status', 'published')->count() }}</p>
                                         </div>
                                     </div>
                                 </div>
@@ -107,7 +114,8 @@
                                         </div>
                                         <div class="ml-3">
                                             <p class="text-sm font-medium text-gray-500">Draft</p>
-                                            <p class="text-2xl font-semibold text-gray-900">{{ $user->news()->where('status', 'draft')->count() }}</p>
+                                            <p class="text-2xl font-semibold text-gray-900">
+                                                {{ $user->news()->where('status', 'draft')->count() }}</p>
                                         </div>
                                     </div>
                                 </div>
@@ -124,15 +132,17 @@
                                             <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
                                                 <div class="flex-1">
                                                     <h4 class="text-sm font-medium text-gray-900">{{ $news->title }}</h4>
-                                                    <p class="text-xs text-gray-500">{{ $news->created_at->format('d M Y H:i') }}</p>
+                                                    <p class="text-xs text-gray-500">
+                                                        {{ $news->created_at->format('d M Y H:i') }}</p>
                                                 </div>
                                                 <div class="flex items-center space-x-2">
                                                     <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium
-                                                        @if($news->status === 'published') bg-green-100 text-green-800
-                                                        @else bg-yellow-100 text-yellow-800 @endif">
+                                                                @if($news->status === 'published') bg-green-100 text-green-800
+                                                                @else bg-yellow-100 text-yellow-800 @endif">
                                                         {{ ucfirst($news->status) }}
                                                     </span>
-                                                    <a href="{{ route('news.show', $news) }}" class="text-blue-600 hover:text-blue-900">
+                                                    <a href="{{ route('news.show', $news) }}"
+                                                        class="text-blue-600 hover:text-blue-900">
                                                         <i class="fas fa-external-link-alt text-xs"></i>
                                                     </a>
                                                 </div>
@@ -141,7 +151,8 @@
                                     </div>
                                     @if($user->news()->count() > 5)
                                         <div class="mt-4 text-center">
-                                            <a href="{{ route('news.manage') }}?author={{ $user->id }}" class="text-blue-600 hover:text-blue-900 text-sm">
+                                            <a href="{{ route('news.manage') }}?author={{ $user->id_user }}"
+                                                class="text-blue-600 hover:text-blue-900 text-sm">
                                                 Lihat semua berita ({{ $user->news()->count() }})
                                             </a>
                                         </div>
@@ -155,7 +166,8 @@
                         <!-- Role Permissions -->
                         <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
                             <div class="p-6">
-                                <h3 class="text-lg font-medium text-gray-900 mb-4">Hak Akses Role: {{ ucfirst($user->role) }}</h3>
+                                <h3 class="text-lg font-medium text-gray-900 mb-4">Hak Akses Role:
+                                    {{ ucfirst($user->role) }}</h3>
                                 <div class="space-y-2">
                                     @if($user->role === 'admin')
                                         <div class="flex items-center text-green-600">

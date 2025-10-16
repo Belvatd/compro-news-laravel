@@ -9,9 +9,16 @@ class NewsLike extends Model
 {
     use HasFactory;
 
+    /**
+     * The primary key associated with the table.
+     *
+     * @var string
+     */
+    protected $primaryKey = 'id_news_like';
+
     protected $fillable = [
-        'news_id',
-        'user_id'
+        'id_news',
+        'id_user'
     ];
 
     /**
@@ -19,7 +26,7 @@ class NewsLike extends Model
      */
     public function news()
     {
-        return $this->belongsTo(News::class);
+        return $this->belongsTo(News::class, 'id_news', 'id_news');
     }
 
     /**
@@ -27,6 +34,6 @@ class NewsLike extends Model
      */
     public function user()
     {
-        return $this->belongsTo(User::class);
+        return $this->belongsTo(User::class, 'id_user', 'id_user');
     }
 }

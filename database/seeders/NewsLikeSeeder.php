@@ -28,10 +28,10 @@ class NewsLikeSeeder extends Seeder
 
             foreach ($randomUsers as $user) {
                 // Check if like doesn't exist already
-                if (!NewsLike::where('news_id', $news->id)->where('user_id', $user->id)->exists()) {
+                if (!NewsLike::where('id_news', $news->id_news)->where('id_user', $user->id_user)->exists()) {
                     NewsLike::create([
-                        'news_id' => $news->id,
-                        'user_id' => $user->id
+                        'id_news' => $news->id_news,
+                        'id_user' => $user->id_user
                     ]);
                 }
             }

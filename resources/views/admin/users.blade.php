@@ -58,10 +58,10 @@
                                         </td>
                                         <td class="px-6 py-4 whitespace-nowrap">
                                             <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full 
-                                                        @if($user->role === 'admin') bg-red-100 text-red-800
-                                                        @elseif($user->role === 'editor') bg-yellow-100 text-yellow-800
-                                                        @else bg-gray-100 text-gray-800
-                                                        @endif">
+                                                            @if($user->role === 'admin') bg-red-100 text-red-800
+                                                            @elseif($user->role === 'editor') bg-yellow-100 text-yellow-800
+                                                            @else bg-gray-100 text-gray-800
+                                                            @endif">
                                                 {{ ucfirst($user->role ?? 'User') }}
                                             </span>
                                         </td>
@@ -69,7 +69,7 @@
                                             {{ $user->created_at->format('d/m/Y') }}
                                         </td>
                                         <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
-                                            @if($user->id !== auth()->id())
+                                            @if($user->id_user !== auth()->id())
                                                 <form method="POST" action="{{ route('admin.users.updateRole', $user) }}"
                                                     class="inline">
                                                     @csrf
